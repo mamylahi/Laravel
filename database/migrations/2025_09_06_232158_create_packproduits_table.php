@@ -13,9 +13,13 @@ return new class extends Migration
     {
         Schema::create('packproduits', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('pack_id')->constrained('packs');
-            $table->foreignId('produit_id')->constrained('produits');
+            $table->foreignId('pack_id')->constrained('packs')->onDelete('cascade');
+            $table->foreignId('produit_id')->constrained('produits')->onDelete('cascade');
+            $table->integer('quantite')->default(1); // Ajout de la quantité
             $table->timestamps();
+
+            // Index unique pour éviter les doublons
+            $table->unique(['pack_id', 'produit_id']);
         });
     }
 

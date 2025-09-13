@@ -9,4 +9,14 @@ class PackProduit extends Model
 {
     use HasFactory;
     protected $guarded = [];
+
+    public function pack()
+    {
+        return $this->belongsTo(Pack::class);
+    }
+
+    public function produit()
+    {
+        return $this->belongsTo(Produit::class);
+    }
 }

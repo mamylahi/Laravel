@@ -43,9 +43,9 @@ class CategorieController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(CategorieRequest $request, string $id)
     {
-        $categorie = $this->categorieService->update($id, $request->validated());
+        $categorie = $this->categorieService->update( $request->validated(),$id);
         return response()->json([
             "message"=> "categorie modifiée",
             "categorie" => $categorie,

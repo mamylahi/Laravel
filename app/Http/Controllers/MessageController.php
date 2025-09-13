@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MessageRequest;
 use App\Services\MessageService;
 use Illuminate\Http\Request;
 
@@ -23,7 +24,7 @@ class MessageController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(MessageRequest $request)
     {
         $message = $this->messageService->store($request->validated());
         return response()->json($message,201);
@@ -41,7 +42,7 @@ class MessageController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(MessageRequest $request, string $id)
     {
         $message = $this->messageService->update($id, $request->validated());
         return response()->json([

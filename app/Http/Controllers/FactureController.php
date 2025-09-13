@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Facture;
 use App\Services\FactureService;
 use Illuminate\Http\Request;
 
@@ -23,7 +24,7 @@ class FactureController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(FactureRequest $request)
     {
         $facture = $this->factureService->store($request->validated());
         return response()->json($facture,201);
@@ -41,7 +42,7 @@ class FactureController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(FactureRequest $request, string $id)
     {
         $facture = $this->factureService->update($id, $request->validated());
         return response()->json([

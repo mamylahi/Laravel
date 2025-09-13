@@ -2,42 +2,65 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProduitRequest;
 use App\Services\ProduitService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ProduitController extends Controller
 {
-    protected  $produitService;
+    protected $produitService;
+
+    public function __construct()
+    {
+        $this->produitService = new ProduitService();
+    }
+
     /**
      * Display a listing of the resource.
      */
-    public function __construct( )
-    {
-         $this->produitService = new ProduitService();
-    }
     public function index()
     {
-        $produit = $this->produitService->index();
-        return response()->json($produit, 200);
+        try {
+            $produits = $this->produitService->index();
+            return response()->json($produits, 200);
+        } catch (\Exception $e) {
+            Log::error('Erreur lors de la récupération des produits: ' . $e->getMessage());
+            return response()->json([
+                'error' => 'Erreur lors de la récupération des produits',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ProduitRequest $request)
     {
-        $validatedData = $request->validate([
-            'nom' => 'required',
-            'description' => 'required',
-            'prix' => 'required',
-            'stock' => 'required',
-            'image' => 'required',
-            'allergenes' => 'required',
-            'categorie_id' => 'required',
-        ]);
+        try {
+            // Les données sont déjà validées par ProduitRequest
+            $validatedData = $request->validated();
 
-        $produit = $this->produitService->store($validatedData);
-        return response()->json($produit,201);
+            // Ajouter le fichier image aux données validées
+            if ($request->hasFile('image')) {
+                $validatedData['image'] = $request->file('image');
+            }
+
+            $produit = $this->produitService->store($validatedData);
+
+            return response()->json([
+                'message' => 'Produit créé avec succès',
+                'produit' => $produit
+            ], 201);
+
+        } catch (\Exception $e) {
+            Log::error('Erreur lors de la création du produit: ' . $e->getMessage());
+            return response()->json([
+                'error' => 'Erreur lors de la création du produit',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -45,20 +68,54 @@ class ProduitController extends Controller
      */
     public function show(string $id)
     {
-        $produit = $this->produitService->show($id);
-        return response()->json($produit, 200);
+        try {
+            $produit = $this->produitService->show($id);
+
+            if (!$produit) {
+                return response()->json([
+                    'error' => 'Produit non trouvé'
+                ], 404);
+            }
+
+            return response()->json($produit, 200);
+
+        } catch (\Exception $e) {
+            Log::error('Erreur lors de la récupération du produit: ' . $e->getMessage());
+            return response()->json([
+                'error' => 'Erreur lors de la récupération du produit',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(ProduitRequest $request, string $id)
     {
-        $produit = $this->produitService->update($id, $request->validated());
-        return response()->json([
-            "message" => "produit modifié",
-            "produit" => $produit,
-        ]);
+        try {
+            // Les données sont déjà validées par ProduitRequest
+            $validatedData = $request->validated();
+
+            // Ajouter le fichier image aux données validées si présent
+            if ($request->hasFile('image')) {
+                $validatedData['image'] = $request->file('image');
+            }
+
+            $produit = $this->produitService->update($validatedData, $id);
+
+            return response()->json([
+                "message" => "Produit modifié avec succès",
+                "produit" => $produit,
+            ], 200);
+
+        } catch (\Exception $e) {
+            Log::error('Erreur lors de la modification du produit: ' . $e->getMessage());
+            return response()->json([
+                'error' => 'Erreur lors de la modification du produit',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -66,7 +123,25 @@ class ProduitController extends Controller
      */
     public function destroy(string $id)
     {
-        $produit = $this->produitService->destroy($id);
-        return response()->json("produit supprimé ",204);
+        try {
+            $result = $this->produitService->destroy((int)$id);
+
+            if ($result) {
+                return response()->json([
+                    'message' => 'Produit supprimé avec succès'
+                ], 200);
+            } else {
+                return response()->json([
+                    'error' => 'Produit non trouvé'
+                ], 404);
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Erreur lors de la suppression du produit: ' . $e->getMessage());
+            return response()->json([
+                'error' => 'Erreur lors de la suppression du produit',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 }

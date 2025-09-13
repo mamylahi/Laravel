@@ -43,7 +43,7 @@ class LivraisonController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(LivraisonRequest $request, string $id)
     {
         $livraison = $this->livraisonService->update($id, $request->validated());
         return response()->json([

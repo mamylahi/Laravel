@@ -64,4 +64,30 @@ class User extends Authenticatable implements JWTSubject
     {
         return [];
     }
+
+    public function commandes()
+    {
+        return $this->hasMany(Commande::class);
+    }
+
+    public function messages()
+    {
+        return $this->hasMany(Message::class);
+    }
+
+    // Méthodes utilitaires pour les rôles
+    public function isAdmin()
+    {
+        return $this->role === 'ADMIN';
+    }
+
+    public function isEmploye()
+    {
+        return $this->role === 'EMPLOYE';
+    }
+
+    public function isClient()
+    {
+        return $this->role === 'CLIENT';
+    }
 }
